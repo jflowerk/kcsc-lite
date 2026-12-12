@@ -40,6 +40,8 @@ await core.coreReady; await core.allReady;
 
 const manifest = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'data/manifest.json'), 'utf8')); } catch { return {}; } })();
 const dataDate = (manifest.exportedAt || '').slice(0, 10);
+const lastCheck = (() => { try { return JSON.parse(fs.readFileSync(path.join(root, 'data/last-check.json'), 'utf8')); } catch { return {}; } })();
+const checkDate = (lastCheck.checkedAt || '').slice(0, 10);
 const out = (o, text) => console.log(asJson ? JSON.stringify(o, null, 1) : text);
 
 const fmtRead = (r) => (Array.isArray(r) ? r : [r]).map((x) => x.error ? `(${x.error})` : `# ${x.code} ${x.name} (${x.version}) — ${x.section}\n분류: ${x.field} · 개정 반영일 ${String(x.updated || '').slice(0, 10)}\n\n${String(x.text || '').replace(/⟪([0-9a-z]+)\|[^⟫]*⟫/g, '[수식 그림 #$1]')}`).join('\n\n---\n\n');
@@ -48,7 +50,7 @@ const partText = (p) => { const [, level, label, title, body] = p; const head = 
 
 if (!cmd || cmd === 'info' || cmd === 'help') {
   const n = core.INDEX().length;
-  out({ dataDate, standards: n, dataDir }, `건설기준 데이터: ${n}건 · KCSC 갱신일 ${dataDate || '알 수 없음'}\n명령: search · toc · read · clause (scripts/kcsc-cli.mjs 머리말 참고)`);
+  out({ dataDate, checkDate, standards: n, dataDir }, `건설기준 데이터: ${n}건 · KCSC 갱신일 ${dataDate || '알 수 없음'} · 마지막 확인일 ${checkDate || '알 수 없음'}\n명령: search · toc · read · clause (scripts/kcsc-cli.mjs 머리말 참고)`);
 } else if (cmd === 'search') {
   if (!rest.length) { console.error('검색어를 넣으세요.'); process.exit(1); }
   const q = { keywords: rest };

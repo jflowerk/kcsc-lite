@@ -61,11 +61,16 @@ jobs:
         run: |
           git config user.name "kcsc-bot"
           git config user.email "kcsc-bot@users.noreply.github.com"
+          # 마지막 확인 기록 — 바뀐 기준이 없어도 매주 남긴다(스킬의 '갱신 멈춤' 판단 기준, 공개 저장소 60일 예약 꺼짐 방지)
+          node -e "const m=require('./data/manifest.json');require('fs').writeFileSync('data/last-check.json',JSON.stringify({checkedAt:new Date().toISOString(),set:m.set||'changed',exported:m.exported??0,removed:m.removed??0,total:m.totalCodesInIndex??null},null,1)+'\n')"
           git add data
-          # 기준 본문·목록·그림이 실제로 바뀐 경우에만 커밋 (실행 시각만 바뀐 보고서는 커밋하지 않음)
+          # 기준 본문·목록·그림이 실제로 바뀐 경우에만 데이터 커밋 (실행 시각만 바뀐 보고서는 커밋하지 않음)
           if git diff --cached --quiet -- data/codes data/index.json data/images.json; then
-            echo "바뀐 기준이 없어 커밋하지 않았습니다." >> "$GITHUB_STEP_SUMMARY"
             git reset -q
+            git add data/last-check.json
+            git commit -q -m "data: 주간 확인 — 바뀐 기준 없음 ($(date -u +%F))"
+            git push
+            echo "바뀐 기준이 없어 확인 기록(data/last-check.json)만 커밋했습니다." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           summary=$(sed -n '3p' data/changes.md | sed 's/^- //')
