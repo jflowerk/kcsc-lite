@@ -1,0 +1,73 @@
+# KCSC 건설기준 주간 자동 갱신
+# - 매주 월요일 새벽(한국시간 03:17) 바뀐 기준만 받아 data/ 에 커밋
+# - Actions 탭 > "KCSC 건설기준 갱신" > Run workflow 로 수동 실행도 가능 (전체 재내보내기 선택 가능)
+# - 필요한 설정: 레포 Settings > Secrets and variables > Actions 에 KCSC_API_KEY 등록
+name: KCSC 건설기준 갱신
+
+on:
+  schedule:
+    - cron: '17 18 * * 0'   # UTC 일요일 18:17 = 한국시간 월요일 03:17
+  workflow_dispatch:
+    inputs:
+      set:
+        description: '범위 (changed: 바뀐 기준만, all: 전체 재내보내기)'
+        required: true
+        default: changed
+        type: choice
+        options: [changed, all]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kcsc-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: KCSC API 접속 확인
+        env:
+          KCSC_API_KEY: ${{ secrets.KCSC_API_KEY }}
+        run: |
+          if [ -z "$KCSC_API_KEY" ]; then
+            echo "::error::KCSC_API_KEY 비밀값이 없습니다. Settings > Secrets and variables > Actions 에 등록하세요."
+            exit 1
+          fi
+          code=$(curl -s -o /dev/null -w "%{http_code}" -m 30 "https://kcsc.re.kr/OpenApi/CodeList?key=${KCSC_API_KEY}" || echo 000)
+          echo "KCSC CodeList 응답: $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::KCSC API에 접속하지 못했습니다(HTTP $code). 해외 접속 차단이면 자체 실행기(PC·NCP 서버) 방식으로 바꿔야 합니다."
+            exit 1
+          fi
+
+      - name: 기준 내보내기
+        env:
+          KCSC_API_KEY: ${{ secrets.KCSC_API_KEY }}
+        run: node scripts/export-kcsc.mjs --set "${{ github.event.inputs.set || 'changed' }}"
+
+      - name: 표 점검
+        run: python3 scripts/check-tables.py
+
+      - name: 변경 커밋
+        run: |
+          git config user.name "kcsc-bot"
+          git config user.email "kcsc-bot@users.noreply.github.com"
+          git add data
+          # 기준 본문·목록·그림이 실제로 바뀐 경우에만 커밋 (실행 시각만 바뀐 보고서는 커밋하지 않음)
+          if git diff --cached --quiet -- data/codes data/index.json data/images.json; then
+            echo "바뀐 기준이 없어 커밋하지 않았습니다." >> "$GITHUB_STEP_SUMMARY"
+            git reset -q
+            exit 0
+          fi
+          summary=$(sed -n '3p' data/changes.md | sed 's/^- //')
+          git commit -m "data: KCSC 주간 갱신 — ${summary}" -m "$(tail -n +5 data/changes.md | head -60)"
+          git push

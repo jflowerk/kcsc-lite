@@ -1,0 +1,67 @@
+{
+  "name": "kcsc-lite",
+  "version": "1.3.1",
+  "description": "전인 건설기준 & 법령 챗봇 — 아티팩트 PoC + 서버 엔진(워크허브 이식용)",
+  "scripts": {
+    "law:test": "node scripts/law-test.mjs",
+    "export": "node scripts/export-kcsc.mjs",
+    "build": "node scripts/build-shards.mjs",
+    "build:server": "node scripts/build-server-core.mjs && node scripts/build-view-core.mjs",
+    "test:server": "node server/test/agent.test.mjs",
+    "eval:server": "node server/eval.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jflowerk/kcsc-lite.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jflowerk/kcsc-lite/issues"
+  },
+  "homepage": "https://github.com/jflowerk/kcsc-lite#readme",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "korean-law-mcp": "^4.15.23",
+    "linkedom": "^0.18.15"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    "./server": {
+      "types": "./server/index.d.ts",
+      "default": "./server/agent.mjs"
+    },
+    "./view": {
+      "types": "./server/view/view-core.d.ts",
+      "default": "./server/view/view-core.js"
+    },
+    "./law": "./lib/law/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "server/agent.mjs",
+    "server/eval.mjs",
+    "server/index.d.ts",
+    "server/core/",
+    "server/view/",
+    "lib/law/",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "dompurify": ">=3",
+    "marked": ">=12"
+  },
+  "peerDependenciesMeta": {
+    "dompurify": {
+      "optional": true
+    },
+    "marked": {
+      "optional": true
+    }
+  }
+}

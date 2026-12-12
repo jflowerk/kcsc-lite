@@ -1,0 +1,33 @@
+# 법령 모듈(lib/law) 실제 호출 시험 — 수동 실행
+# 필요한 설정: Settings > Secrets and variables > Actions 에 LAW_OC(법제처 OPEN API 아이디) 등록
+name: 법령 모듈 시험
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: 법령 호출 시험
+        env:
+          LAW_OC: ${{ secrets.LAW_OC }}
+        run: |
+          if [ -z "$LAW_OC" ]; then echo "::error::LAW_OC 비밀값이 없습니다."; exit 1; fi
+          node scripts/law-test.mjs
+      - name: 결과 원문 보관
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: law-test-output
+          path: law-test-output/

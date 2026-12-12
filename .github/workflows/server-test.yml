@@ -1,0 +1,31 @@
+# 서버 엔진 점검 — 화면(app/index.html)과 서버 엔진(server/)이 같은 코드인지 + 가짜 Claude 로 질문 흐름 시험
+# 화면을 고치고 npm run build:server 를 안 돌리면 여기서 실패합니다.
+name: 서버 엔진 점검
+
+on:
+  push:
+    paths: ['app/index.html', 'server/**', 'lib/**', 'scripts/build-*.mjs', 'package*.json', '.github/workflows/server-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: 생성 파일이 최신인지
+        run: |
+          npm run build:server
+          git diff --quiet -- server/ || { echo "::error::app/index.html 과 server/ 생성 파일이 다릅니다. npm run build:server 후 커밋하세요."; git diff --stat -- server/; exit 1; }
+      - name: 기준 데이터 만들기 (data/ → app/data/, 깃에는 원본 data/ 만 있음)
+        run: npm run build
+      - name: 질문 흐름 시험 (가짜 Claude)
+        run: npm run test:server
