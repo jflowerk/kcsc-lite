@@ -1,12 +1,12 @@
 {
-  "exportedAt": "2026-11-14T06:43:29.265Z",
+  "exportedAt": "2026-12-27T22:16:31.794Z",
   "set": "changed",
   "totalCodesInIndex": 3581,
-  "exported": 0,
+  "exported": 1,
   "removed": 0,
   "keptOnEmpty": 0,
   "emptyBody": 0,
   "failed": [],
-  "bodyBytes": 114311300,
-  "images": 20256
+  "bodyBytes": 114311094,
+  "images": 20292
 }
