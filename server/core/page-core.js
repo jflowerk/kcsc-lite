@@ -608,7 +608,7 @@ function lawTablesToMd(text) {
 
 const LAW_KIND = { search_law: '법령', get_law_text: '법령', get_annexes: '법령 별표', legal_research: '법령 리서치', search_admin_rule: '행정규칙', get_admin_rule: '행정규칙', search_ordinance: '자치법규', get_ordinance: '자치법규' };
 const LAW_MAX_CHARS = 12000;
-const LAW_CALL_LIMIT = 10;  // 질문당 법령 도구 호출 상한 (조례 탐색이 20회·57초까지 늘어진 사례)
+const LAW_CALL_LIMIT = 15;  // 질문당 법령 도구 호출 상한 (조례 탐색이 20회·57초까지 늘어진 사례 · 10 → 15 2027-01-01)
 let lawCallsThisTurn = 0;
 function lawTool(name, description, properties, required) {
   return {

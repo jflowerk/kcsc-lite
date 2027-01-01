@@ -1,6 +1,6 @@
 {
   "name": "kcsc-lite",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "전인 건설기준 & 법령 챗봇 — 아티팩트 PoC + 서버 엔진(워크허브 이식용)",
   "scripts": {
     "law:test": "node scripts/law-test.mjs",
@@ -23,7 +23,7 @@
   "homepage": "https://github.com/jflowerk/kcsc-lite#readme",
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",
-    "korean-law-mcp": "^4.15.23",
+    "korean-law-mcp": "^4.15.80",
     "linkedom": "^0.18.15"
   },
   "private": true,
